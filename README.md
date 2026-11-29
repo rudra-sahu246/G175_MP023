@@ -1,46 +1,62 @@
 # G175 / MP023 — Cab pick-up time prediction
 
-Team repository: https://github.com/rudra-sahu246/G175_MP023
+This SCSE3040 MLOps project estimates cab pick-up times in Lucknow. It predicts `pickup_eta_min` from eight booking features. Mean absolute error (MAE) is the average absolute prediction error in minutes.
 
-SCSE3040 MLOps mini project: predict `pickup_eta_min` for cab bookings in Lucknow. Evaluate regression predictions using mean absolute error (MAE), in minutes.
+## Group G175
 
-## Start here
-
-1. Read [PROBLEM.md](PROBLEM.md) and [STUDENT_HANDBOOK.md](STUDENT_HANDBOOK.md).
-2. Read the [four-day overview and acceptance checklists](FOUR_DAY_PLAN.md).
-3. Follow the [detailed day-by-day implementation guide](DAY_BY_DAY_GUIDE.md), containing 47 sequential tasks, commands, expected outputs, and handoff checks.
-
-## Four-day ownership
-
-Original datasets: download `original-data.zip` from the [starter data release](https://github.com/rudra-sahu246/G175_MP023/releases/tag/starter-data-v1), extract its three CSVs into `data/raw/`, and verify their SHA-256 values against [the recorded checksums](reports/original_data_sha256.json). Do not open and save the originals in Excel. Neeraj will initialize DVC on Day 1; no shared DVC remote is configured yet.
-
-| Day | Owner | Responsibility |
+| Member | Enrollment | Work visible in the repository |
 | --- | --- | --- |
-| 1 | Neeraj | Repository/data setup, seven data checks, cleaning, DVC |
-| 2 | Ayush | Model pipeline, experiments, MLflow tracking, registered v1 |
-| 3 | Aanya | FastAPI, request validation, tests, logging, CI, Docker, Kubernetes |
-| 4 | Rudra | PSI drift, group MAE, retraining, champion selection, holdout predictions, final verification |
+| Aanya Srivastava | S24CSEU0952 | FastAPI, validation, logging, tests, and CI |
+| Paridhi Singhal | S24CSEU1738 | Listed in the supplied roster |
+| Neeraj | S24CSEU1722 | Data checks, cleaning, and DVC |
+| Ayush Gupta | S24CSEU0913 | Training, model comparison, and the released v1 pipeline |
+| Rudra Sahu | S24CSEU0933 | Monitoring, v2 retraining, MLflow comparison, and holdout predictions |
 
-Everyone commits their own implementation and understands the whole pipeline. Repository ownership does not change the daily work split. This repository currently contains planning documents and starter materials; model training, service implementation, and measured results remain team tasks.
+See the [supplied roster](GROUP.md), [assignment](PROBLEM.md), and [handbook](STUDENT_HANDBOOK.md).
 
-## Original datasets
+## Original data and training
 
-The release tagged **`starter-data`** contains `original-data.zip`, holding byte-preserved copies of the three supplied CSVs. Download it from [the starter-data release](https://github.com/rudra-sahu246/G175_MP023/releases/tag/starter-data) and extract its CSVs into `data/raw/`.
+Download `original-data.zip` from the [starter data release](https://github.com/rudra-sahu246/G175_MP023/releases/tag/starter-data-v1). Extract `train.csv`, `later.csv`, and `holdout_features.csv` into `data/raw/`. Compare the file checksums with [the recorded SHA-256 values](reports/original_data_sha256.json). The training file SHA-256 is `b054947a822e255fa0a005b84fd1a857566f2400bdb941a92567f862368b1fb6`.
 
-The training and later CSVs are deliberately excluded from Git history, as the handbook requires. On Day 1, Neeraj must initialize DVC and generate real `.dvc` tracking files for those originals. No DVC remote has been configured yet. `holdout_features.csv` is already included under `data/raw/`.
+The Day 1 cleaning rules remove exact duplicates, mark the documented sentinel and stuck rain readings missing, correct verified target typos, and exclude the post-event feature from model input. See the [cleaning summary](reports/cleaning_summary.json). [params.yaml](params.yaml) declares raw paths, the target, model inputs, and the tracking experiment.
 
-Verify dataset SHA-256 values against [reports/original_data_sha256.json](reports/original_data_sha256.json). Never save the originals through Excel or overwrite them during cleaning.
+For Day 4, use a dedicated Python environment with the following commands from the repository root. The service uses its own requirements because its FastAPI and pandas pins conflict with MLflow's bounds.
 
-## Starter files
+```powershell
+python -m venv .venv-day4
+.venv-day4/Scripts/python -m pip install -r requirements-day4.txt
+.venv-day4/Scripts/python -m pip install -e . --no-deps
+.venv-day4/Scripts/python -m mp023.predict_holdout
+```
 
-- `reports/findings.yaml`: untouched findings template; fill it with actual code-generated evidence.
-- `GROUP.md`: original assigned roster.
-- Assignment instructions and both work plans at the repository root.
+This uses the included Day 4 registry and serving export to write [predictions/holdout_predictions.csv](predictions/holdout_predictions.csv). The command verifies the champion version, run ID, artifact checksum, output columns, and the input ID sequence.
 
-The requested working split has four members. The supplied official roster lists five, including Paridhi. Confirm official membership with faculty before finalizing the README roster or submitting; preserve the supplied group document.
+To reproduce Day 4 training, use a scratch copy without `mlflow.db`. Run `python -m mp023.retraining` in the Day 4 environment before running prediction. The script checks the raw file hashes and the [published v1 checksum](https://github.com/rudra-sahu246/G175_MP023/releases/tag/mp023-day2-champion-v1), reapplies the Day 1 rules in memory, fits v2, and writes a fresh registry and champion export. Train/monitoring results are in [reports/findings.yaml](reports/findings.yaml) and [reports/monitoring_report.json](reports/monitoring_report.json).
 
-## Submission
+Day 2 published its [validation comparison](reports/model_comparison.csv) and released v1 artifact. The new local registry labels the published v1 as an import and records the original run ID. Its two versions refer to the checked-in joblib artifacts by path relative to the repository root. The v2 comparison uses the last 30% of later records after a stable date sort.
 
-The handbook states a deadline of **29 November 2026, 11:59 PM**. Every official member must submit the same final repository URL separately and describe their genuine contribution. Confirm the exact submission process in the course email.
+Driver distance had the highest PSI at **5.7317**. This shift matters because the pipeline uses driver distance to estimate pickup time. Tech Park had the highest v1 MAE on the full later dataset at **13.97 minutes**. On the same 90 held-back later records, v1 scored **5.7292 minutes** and v2 scored **2.5578 minutes**. The **55.36%** reduction cleared the 10% promotion threshold, so v2 became champion and generated all 250 holdout predictions. The course P13 lab procedure was unavailable. The report records the quantile binning and smoothing used here.
 
-Only this repository should become the final shared submission if the team agrees to use it; ensure all members use the same link rather than splitting work between the earlier repository and this one.
+## Serve and test
+
+Use a separate environment with the Day 3 dependency versions.
+
+```powershell
+python -m venv .venv-service
+.venv-service/Scripts/python -m pip install -r requirements-day3.txt
+.venv-service/Scripts/python -m pip install -e . --no-deps
+.venv-service/Scripts/python -m pytest -q
+.venv-service/Scripts/python -m uvicorn app.main:app --port 8000
+```
+
+`GET /health` returns `{"status":"ok"}`. Send this JSON body to `POST /predict`.
+
+```json
+{"drivers_nearby":8,"distance_to_driver_km":3.2,"hour":17,"rain_mm":0,"surge":1.4,"road_closures":0,"car_type":"sedan","zone":"Airport"}
+```
+
+The response has one numeric field, `prediction`, in minutes. Distance above 15 km and rainfall below 0 mm are rejected. Successful requests emit a JSON event.
+
+The [Day 3 Actions run](https://github.com/rudra-sahu246/G175_MP023/actions/runs/46148707706) passed on the Day 3 branch. The assignment specifies image `mp023-api:1.0`, Deployment `mp023-api`, and Service `mp023-svc`. Deployment artifacts and final-branch CI evidence are pending.
+
+Each official member submits the same final repository URL and their own contribution using the course submission form.

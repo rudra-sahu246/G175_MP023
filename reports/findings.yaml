@@ -30,24 +30,24 @@ data_issues:
     column: null
     true_levels: null
 tracking:
-  experiment_name: null
-  best_run_id: null
-  registered_model_name: null
-  champion_version: null
+  experiment_name: MP023_Cab_Pickup_Time
+  best_run_id: 5d2d365cf96b4475a0381e39f4b1d3c6
+  registered_model_name: MP023_Cab_Pickup_Time_Model
+  champion_version: 2
 monitoring:
   psi:
-    drivers_nearby: null
-    distance_to_driver_km: null
-    hour: null
-    rain_mm: null
-    surge: null
-    road_closures: null
-  most_drifted_feature: null
+    drivers_nearby: 0.052205142774622196
+    distance_to_driver_km: 5.731686149251134
+    hour: 0.02721287569269855
+    rain_mm: 0.024214268580213485
+    surge: 0.04495781853243558
+    road_closures: 0.02475544508632346
+  most_drifted_feature: distance_to_driver_km
   mae_by_group:
-    Airport: null
-    Old City: null
-    Tech Park: null
-  worst_served_group: null
-  mae_v1_on_check: null
-  mae_v2_on_check: null
-  decision: null
+    Airport: 3.5681764705882357
+    Old City: 4.291696721311474
+    Tech Park: 13.967644736842107
+  worst_served_group: Tech Park
+  mae_v1_on_check: 5.729244444444446
+  mae_v2_on_check: 2.5578111111111097
+  decision: promote
