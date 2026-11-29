@@ -1,0 +1,2 @@
+data/raw/holdout_features.csv -text
+predictions/holdout_predictions.csv text eol=lf

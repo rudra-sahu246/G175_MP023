@@ -11,6 +11,7 @@ import sklearn
 import yaml
 from mlflow.tracking import MlflowClient
 from sklearn.base import clone
+from sklearn.dummy import DummyRegressor
 from sklearn.metrics import mean_absolute_error
 from sklearn.pipeline import Pipeline
 
@@ -18,7 +19,7 @@ from mp023.cleaning import clean_training_data
 from mp023.config import load_config
 from mp023.monitoring import psi, zone_errors
 from mp023.predict_holdout import digest
-from mp023.training import create_preprocessor
+from mp023.training import calculate_metrics, chronological_split, create_preprocessor
 
 
 V1 = Path("models/v1.joblib")
@@ -59,6 +60,31 @@ def register_candidate(client, experiment_id, name, version, path, params, metri
         if int(model.version) != version:
             raise RuntimeError(f"Expected v{version}, registry returned v{model.version}")
         return model.run_id
+
+
+def record_validation_experiments(experiment_id, train, features, target, v1, data_sha256):
+    fit_x, check_x, fit_y, check_y = chronological_split(train, train[features], train[target])
+    candidates = {
+        "Baseline_DummyRegressor": DummyRegressor(strategy="median"),
+        "RandomForest_200_Trees": clone(v1.named_steps["model"]).set_params(n_estimators=200),
+        "RandomForest_300_Trees": clone(v1.named_steps["model"]).set_params(n_estimators=300),
+    }
+    for name, estimator in candidates.items():
+        pipeline = Pipeline([("preprocessor", create_preprocessor()), ("model", estimator)])
+        pipeline.fit(fit_x, fit_y)
+        metrics = calculate_metrics(check_y, pipeline.predict(check_x))
+        with mlflow.start_run(experiment_id=experiment_id, run_name=f"Day 2 rerun: {name}"):
+            mlflow.log_params({
+                **estimator.get_params(),
+                "model_type": type(estimator).__name__,
+                "data_sha256": data_sha256,
+                "train_rows": len(fit_x),
+                "validation_rows": len(check_x),
+                "split_method": "chronological_80_20",
+                "target": target,
+            })
+            mlflow.log_metrics(metrics)
+            mlflow.set_tag("source", "Recomputed Day 2 validation")
 
 
 def main():
@@ -124,9 +150,12 @@ def main():
     client = MlflowClient()
     experiment = mlflow.set_experiment(config["tracking"]["experiment_name"])
     name = handoff["registered_model"]
+    train_hash = hashes[Path(data["train_path"]).name]
+    record_validation_experiments(experiment.experiment_id, train, features, target, v1, train_hash)
     client.create_registered_model(name)
     v1_run = register_candidate(
-        client, experiment.experiment_id, name, 1, V1, handoff["parameters"],
+        client, experiment.experiment_id, name, 1, V1,
+        {**handoff["parameters"], "data_sha256": train_hash},
         {"mae": handoff["validation_metrics"]["mae"], "mae_on_later_check": mae_v1},
         {"source": "imported Day 2 release", "original_day2_run_id": handoff["run_id"]},
     )
@@ -134,7 +163,7 @@ def main():
         client, experiment.experiment_id, name, 2, V2,
         {
             **handoff["parameters"],
-            "data_sha256": hashes[Path(data["train_path"]).name],
+            "data_sha256": train_hash,
             "later_sha256": hashes[Path(data["later_path"]).name],
             "cleaned_train_rows": len(train),
             "later_train_rows": len(later_train),

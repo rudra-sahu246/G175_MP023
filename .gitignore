@@ -13,7 +13,6 @@ data/processed/
 mlruns/
 mlartifacts/
 
-data/raw/holdout_features.csv
 
 # Local MLflow database
 mlflow.db

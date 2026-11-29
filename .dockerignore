@@ -1,0 +1,7 @@
+**
+!requirements.txt
+!app/
+!app/**
+!models/
+!models/model.joblib
+**/__pycache__/

@@ -1,10 +1,7 @@
 
-name: Day 3 CI
-
 on:
   push:
-    branches:
-      - day3-service-aanya
+name: MP023 CI
 
 jobs:
   test:
@@ -19,22 +16,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Download champion model
-        run: |
-          mkdir -p models
-          curl --fail --location --retry 3 \
-            --output models/model.joblib \
-            https://github.com/rudra-sahu246/G175_MP023/releases/latest/download/v1.joblib
-
-      - name: Verify champion model checksum
-        run: |
-          echo "361b63375cb0a1d82f53d747443655d7bda0f177b4e8051f5513552ecb03ebad  models/model.joblib" | sha256sum --check
-
       - name: Install dependencies
         run: |
-          python -m pip install -r requirements-day3.txt
+          python -m pip install -r requirements.txt
           python -m pip install -e . --no-deps
 
       - name: Run tests
         run: python -m pytest -q
+
+      - name: Build and smoke-test the champion container
+        run: |
+          docker build --tag mp023-api:1.0 .
+          container=$(docker run --detach --publish 127.0.0.1:8000:8000 mp023-api:1.0)
+          trap 'docker logs "$container"; docker rm --force "$container"' EXIT
+          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
+          curl --fail --json '{"drivers_nearby":8,"distance_to_driver_km":3.2,"hour":17,"rain_mm":0,"surge":1.4,"road_closures":0,"car_type":"sedan","zone":"Airport"}' http://127.0.0.1:8000/predict
 

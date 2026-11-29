@@ -45,12 +45,17 @@ def main():
     frame = source[features].replace("", np.nan)
     for column in frame.columns.difference(["zone", "car_type"]):
         frame[column] = pd.to_numeric(frame[column], errors="raise")
-    predictions = joblib.load(model_path).predict(frame)
+    model = joblib.load(model_path)
+    # A fixed tree accumulation order makes the exported results repeatable.
+    model.set_params(model__n_jobs=1)
+    predictions = model.predict(frame)
     if not np.isfinite(predictions).all():
         raise ValueError("Holdout predictions must be finite")
     output = Path("predictions/holdout_predictions.csv")
     output.parent.mkdir(exist_ok=True)
-    pd.DataFrame({"record_id": ids, "prediction": predictions}).to_csv(output, index=False)
+    pd.DataFrame({"record_id": ids, "prediction": predictions}).to_csv(
+        output, index=False, lineterminator="\n"
+    )
     saved = pd.read_csv(output, dtype={"record_id": "string"}, keep_default_na=False)
     if (list(saved) != ["record_id", "prediction"]
             or not saved["record_id"].equals(ids)
