@@ -29,6 +29,6 @@ jobs:
           docker build --tag mp023-api:1.0 .
           container=$(docker run --detach --publish 127.0.0.1:8000:8000 mp023-api:1.0)
           trap 'docker logs "$container"; docker rm --force "$container"' EXIT
-          curl --fail --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/health
+          curl --fail --retry 15 --retry-all-errors --retry-delay 1 --max-time 5 http://127.0.0.1:8000/health
           curl --fail --json '{"drivers_nearby":8,"distance_to_driver_km":3.2,"hour":17,"rain_mm":0,"surge":1.4,"road_closures":0,"car_type":"sedan","zone":"Airport"}' http://127.0.0.1:8000/predict
 
