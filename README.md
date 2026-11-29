@@ -7,12 +7,11 @@ This SCSE3040 MLOps project estimates cab pick-up times in Lucknow. It predicts 
 | Member | Enrollment | Work visible in the repository |
 | --- | --- | --- |
 | Aanya Srivastava | S24CSEU0952 | FastAPI, validation, logging, tests, and CI |
-| Paridhi Singhal | S24CSEU1738 | Listed in the supplied roster |
 | Neeraj | S24CSEU1722 | Data checks, cleaning, and DVC |
 | Ayush Gupta | S24CSEU0913 | Training, model comparison, and the released v1 pipeline |
 | Rudra Sahu | S24CSEU0933 | Monitoring, v2 retraining, MLflow comparison, and holdout predictions |
 
-See the [supplied roster](GROUP.md), [assignment](PROBLEM.md), and [handbook](STUDENT_HANDBOOK.md).
+See the [current roster](GROUP.md), [assignment](PROBLEM.md), and [handbook](STUDENT_HANDBOOK.md).
 
 ## Original data and training
 

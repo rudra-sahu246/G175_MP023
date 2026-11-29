@@ -21,9 +21,9 @@ Suggested dates if starting on 20 November 2026: **20–23 November**. If starti
 
 Each day depends on the previous day's accepted handoff. Everyone reviews the handoff and learns the full pipeline; the listed owner implements their day's work and commits it from their own account. Owners remain available for fixes on subsequent days.
 
-### Roster detail to settle on Day 1
+### Current roster
 
-The requested work split has four people: Neeraj, Ayush, Aanya, Rudra. The supplied `GROUP.md` lists **five**, including Paridhi. Confirm the official roster with faculty before preparing the final README and submission. Preserve the supplied group document; do not silently remove an assigned member. If Paridhi remains officially assigned, arrange and document her real contribution and submission too.
+The four current members are Neeraj, Ayush, Aanya, and Rudra. See [GROUP.md](GROUP.md) for their enrollment numbers.
 
 ## 2. Shared rules and interfaces
 

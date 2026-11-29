@@ -35,7 +35,7 @@ Use Python's `argparse` for these small command interfaces. Each module should e
 ## Before Day 1 — brief setup by everyone
 
 1. **Aanya gives repository access.** In the GitHub repository settings, invite Neeraj, Ayush, and Rudra as collaborators. Each person accepts their invitation. This access setup does not change Aanya's Day 3 implementation slot.
-2. **Confirm the official roster.** The supplied `GROUP.md` includes Paridhi as a fifth member. The requested work plan has four people. Confirm the official roster with faculty; preserve the supplied document and ensure every official member gets appropriate contribution/submission arrangements.
+2. **Use the current roster.** [GROUP.md](GROUP.md) lists the four current members and their enrollment numbers. Each member submits the same repository URL and describes their own contribution.
 3. **Share the original assignment zip.** Every developer needs the original CSVs; Git/DVC pointer files alone will not provide them. Do not distribute a spreadsheet-resaved copy.
 4. **Install Git and Python 3.12.** Check `git --version` and `py -3.12 --version`. Aanya should also arrange Docker Desktop before Day 3 if she will build the image locally.
 5. **Agree the four working days and a daily handoff time.** Reserve approximately 6–8 focused hours per owner, with extra time if a dependency or tool installation fails. These are working estimates, not a guarantee.
